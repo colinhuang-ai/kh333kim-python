@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, mascot %}
+{% block title %}Học{% endblock %}
+{% block content %}
+{% set offsets = [0, 44, 70, 44, 0, -44, -70, -44] %}
+{% set ns = namespace(i=0) %}
+<div class="learn">
+  {% for unit in units %}
+  <section class="unit" style="--c: {{ unit.color }}; --cd: {{ unit.color|shade }}; --cl: {{ unit.color }}22">
+    <div class="unit-header">
+      <div>
+        <div class="unit-kicker">Chương {{ loop.index }}</div>
+        <h2>{{ unit.title }}</h2>
+        <p>{{ unit.description }}</p>
+      </div>
+      <button class="guide-btn" data-guide="{{ unit.id }}" type="button">{{ icon("book") }}<span>Hướng dẫn</span></button>
+    </div>
+
+    <div class="path">
+      {% for l in unit.lessons %}
+      {% set x = offsets[ns.i % 8] %}{% set ns.i = ns.i + 1 %}
+      <div class="node-wrap {{ 'wrap-current' if l.status == 'current' }}" style="--x: {{ x }}px">
+        {% if l.status == "current" %}<div class="start-bubble">Bắt đầu</div>{% endif %}
+        <button class="node node-{{ l.status }}" type="button" data-pop aria-label="{{ l.title }}">
+          {% if l.status == "done" %}{{ icon("check") }}{% elif l.status == "locked" %}{{ icon("lock") }}{% else %}{{ icon("star") }}{% endif %}
+        </button>
+        <div class="node-pop {{ 'pop-locked' if l.status == 'locked' }}" hidden>
+          <div class="pop-title">{{ l.title }}</div>
+          {% if l.status == "locked" %}
+            <div class="pop-sub">Hoàn thành các bài trước để mở khóa!</div>
+            <button class="btn btn-block btn-disabled" disabled>Đang khóa</button>
+          {% elif l.status == "done" %}
+            <div class="pop-sub">Bài {{ l.position }}/{{ unit.lessons|length }} · {{ l.n_questions }} câu · Đã hoàn thành</div>
+            <a class="btn btn-block btn-white" href="{{ url_for('lesson', lesson_id=l.id) }}">Ôn lại +5 XP</a>
+          {% else %}
+            <div class="pop-sub">Bài {{ l.position }}/{{ unit.lessons|length }} · {{ l.n_questions }} câu</div>
+            <a class="btn btn-block btn-white" href="{{ url_for('lesson', lesson_id=l.id) }}">Bắt đầu +10 XP</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      {% set x = offsets[ns.i % 8] %}{% set ns.i = ns.i + 1 %}
+      <div class="node-wrap" style="--x: {{ x }}px">
+        <div class="trophy {{ 'trophy-done' if unit.done }}" title="{{ 'Đã hoàn thành chương!' if unit.done else 'Hoàn thành chương để nhận cúp' }}">{{ icon("trophy") }}</div>
+      </div>
+      {% if loop.index is odd %}<div class="path-mascot">{{ mascot(96, "happy" if not unit.done else "cheer") }}</div>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="learn-end">
+    {{ mascot(110, "cheer") }}
+    <h3>Đã học xong lộ trình? Thử sức với đề thi thật!</h3>
+    <a class="btn btn-blue" href="{{ url_for('exams') }}">Đến trang thi thử</a>
+  </div>
+</div>
+<script type="application/json" id="guides">{{ units|map(attribute="guide")|list|tojson }}</script>
+<script type="application/json" id="guide-titles">{{ units|map(attribute="title")|list|tojson }}</script>
+<script type="application/json" id="guide-ids">{{ units|map(attribute="id")|list|tojson }}</script>
+{% endblock %}
+
+{% block right %}
+<div class="card">
+  <div class="card-head"><h3>Ôn lỗi sai</h3></div>
+  <div class="card-row">
+    <span class="card-ic" style="--c: #ff4b4b">{{ icon("dumbbell") }}</span>
+    <p>{% if stats.mistakes %}Bạn có <b>{{ stats.mistakes }}</b> câu từng làm sai. Ôn lại để ghi nhớ, mỗi lượt ôn được thêm 1 tim.{% else %}Chưa có câu sai nào. Cứ tiếp tục phát huy nhé!{% endif %}</p>
+  </div>
+  <a class="btn btn-ghost btn-block" href="{{ url_for('practice') }}">Luyện tập</a>
+</div>
+<div class="card">
+  <div class="card-head"><h3>Bảng xếp hạng tuần</h3><a href="{{ url_for('leaderboard') }}">Xem</a></div>
+  <div class="card-row">
+    <span class="card-ic" style="--c: #ffc800">{{ icon("trophy") }}</span>
+    <p>Bạn đang đứng <b>hạng {{ week_rank }}</b> tuần này. Kiếm thêm XP để leo hạng!</p>
+  </div>
+</div>
+{% endblock %}

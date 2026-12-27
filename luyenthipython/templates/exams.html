@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, mascot %}
+{% block title %}Thi thử{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="page-hero">
+    <div>
+      <h1>Thi thử</h1>
+      <p class="muted">Làm đề có tính giờ giống phòng thi thật. Nộp bài xong sẽ có điểm, giải thích từng câu, và các câu sai được đưa vào mục <b>Luyện tập</b>.</p>
+    </div>
+    {{ mascot(96) }}
+  </div>
+
+  {% if not sets %}
+  <div class="empty card">
+    <p>Chưa có bộ đề nào. Hãy đặt các thư mục đề (<code>de-1.md</code>… và <code>dap-an.md</code>) cạnh thư mục ứng dụng rồi chạy <code>flask --app app seed</code>.</p>
+  </div>
+  {% endif %}
+
+  {% for s in sets %}
+  <section class="exam-set" style="--c: {{ s.color }}; --cd: {{ s.color|shade }}">
+    <div class="set-head">
+      <span class="set-ic">{{ icon("exam") }}</span>
+      <div><h2>{{ s.title }}</h2><p class="muted">{{ s.description }}</p></div>
+    </div>
+    <div class="exam-grid">
+      {% for e in s.exams %}
+      <a class="exam-card" href="{{ url_for('exam', lesson_id=e.id) }}">
+        <div class="exam-card-top">
+          <span class="exam-no">{{ e.title }}</span>
+          {% if e.best is not none %}
+          <span class="score-chip {{ 'good' if e.best * 100 >= e.n * 80 else ('ok' if e.best * 100 >= e.n * 50 else 'low') }}">{{ e.best }}/{{ e.n }}</span>
+          {% endif %}
+        </div>
+        <div class="exam-ctx">{{ e.subtitle }}</div>
+        <div class="exam-meta">{{ icon("exam") }} {{ e.n }} câu · {{ icon("timer") }} {{ (e.time_limit or 0) // 60 }} phút</div>
+        <span class="btn btn-sm btn-block {{ 'btn-ghost' if e.attempts else 'btn-c' }}">{{ "Làm lại" if e.attempts else "Làm bài" }}</span>
+      </a>
+      {% endfor %}
+      <a class="exam-card exam-random" href="{{ url_for('exam_random', unit_id=s.id) }}">
+        <div class="exam-card-top"><span class="exam-no">Đề ngẫu nhiên</span></div>
+        <div class="exam-ctx">Trộn câu hỏi từ tất cả các đề trong bộ</div>
+        <div class="exam-meta">{{ icon("bolt") }} Mỗi lần một đề khác</div>
+        <span class="btn btn-sm btn-block btn-c">Bốc đề</span>
+      </a>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block right %}
+<div class="card">
+  <div class="card-head"><h3>Lịch sử thi</h3></div>
+  {% if history %}
+  <ul class="history">
+    {% for r in history %}
+    <li>
+      <div>
+        <div class="h-title">{{ r.set_title or "Đề ngẫu nhiên" }}{% if r.lesson_title %} · {{ r.lesson_title }}{% endif %}</div>
+        <div class="h-sub muted">{{ ((r.finished_at - r.started_at) // 60) }} phút · +{{ r.xp }} XP</div>
+      </div>
+      <span class="score-chip {{ 'good' if r.score * 100 >= r.total * 80 else ('ok' if r.score * 100 >= r.total * 50 else 'low') }}">{{ r.score }}/{{ r.total }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Bạn chưa làm đề nào. Chọn một đề để bắt đầu nhé!</p>
+  {% endif %}
+</div>
+{% endblock %}

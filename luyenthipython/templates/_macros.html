@@ -1,0 +1,47 @@
+{% macro icon(name, cls="") -%}
+<svg class="ic {{ cls }}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ ICONS[name] }}"/></svg>
+{%- endmacro %}
+
+{# Linh vật "Pip" (vẽ riêng cho app). mood: happy | sad | cheer #}
+{% macro mascot(size=120, mood="happy", cls="") -%}
+<svg class="mascot {{ cls }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 120 120" aria-hidden="true">
+  <ellipse cx="60" cy="113" rx="32" ry="5" fill="currentColor" opacity=".08"/>
+  {% if mood == "cheer" %}
+  <path d="M22 62 L6 40" stroke="#58a700" stroke-width="9" stroke-linecap="round"/>
+  <path d="M98 62 L114 40" stroke="#58a700" stroke-width="9" stroke-linecap="round"/>
+  {% endif %}
+  <path d="M60 14c26 0 42 20 42 50 0 28-16 45-42 45S18 92 18 64c0-30 16-50 42-50z" fill="#58cc02"/>
+  <path d="M60 56c15 0 24 10 24 24 0 15-9 23-24 23s-24-8-24-23c0-14 9-24 24-24z" fill="#89e219"/>
+  <path d="M56 17c0-8 6-13 13-14-2 5 0 9 3 12-5-1-11 0-16 2z" fill="#ffc800"/>
+  <circle cx="44" cy="47" r="13" fill="#fff"/><circle cx="76" cy="47" r="13" fill="#fff"/>
+  {% if mood == "sad" %}
+  <circle cx="44" cy="51" r="6" fill="#3c3c3c"/><circle cx="76" cy="51" r="6" fill="#3c3c3c"/>
+  <path d="M31 33l14 5M89 33l-14 5" stroke="#3c7d00" stroke-width="4" stroke-linecap="round"/>
+  <path d="M51 74q9-7 18 0" stroke="#3c7d00" stroke-width="4" fill="none" stroke-linecap="round"/>
+  {% else %}
+  <circle cx="46" cy="49" r="6.5" fill="#3c3c3c"/><circle cx="78" cy="49" r="6.5" fill="#3c3c3c"/>
+  <circle cx="48" cy="46" r="2.3" fill="#fff"/><circle cx="80" cy="46" r="2.3" fill="#fff"/>
+  <path d="M50 66q10 10 20 0" stroke="#3c7d00" stroke-width="4" fill="{{ '#ff7b7b' if mood == 'cheer' else 'none' }}" stroke-linecap="round"/>
+  {% endif %}
+  <circle cx="32" cy="63" r="5" fill="#ff86d0" opacity=".55"/><circle cx="88" cy="63" r="5" fill="#ff86d0" opacity=".55"/>
+</svg>
+{%- endmacro %}
+
+{% macro avatar(user, size=40) -%}
+<span class="avatar" style="--av: {{ user.avatar_color }}; width: {{ size }}px; height: {{ size }}px; font-size: {{ (size * 0.45)|int }}px">
+  {{- user.display_name[:1]|upper -}}
+</span>
+{%- endmacro %}
+
+{% macro stats_row(stats) -%}
+<div class="stats-row">
+  <span class="stat stat-course" title="Khóa học Python"><span class="py-flag">Py</span></span>
+  <span class="stat stat-streak {{ 'off' if not stats.streak }}" title="Chuỗi ngày học liên tiếp">
+    {{ icon("fire") }}<b>{{ stats.streak }}</b>
+  </span>
+  <span class="stat stat-xp" title="Tổng XP">{{ icon("gem") }}<b>{{ stats.xp }}</b></span>
+  <span class="stat stat-hearts" title="{% if stats.next_heart_min %}Tim tiếp theo sau {{ stats.next_heart_min }} phút{% else %}Tim đầy{% endif %}">
+    {{ icon("heart") }}<b>{{ stats.hearts }}</b>
+  </span>
+</div>
+{%- endmacro %}

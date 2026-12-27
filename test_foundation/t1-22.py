@@ -29,20 +29,20 @@ print(f"Length frequency: {list_length_frequency}")
 words2 = ["hello", "world", "python", "is", "great"]
 print(f"Length frequency: {length_frequency(words2)}")
 
-# unittest for length_frequency function
-# import unittest
+#unittest for length_frequency function
+import unittest
 
-# class TestLengthFrequency(unittest.TestCase):
-#     def test_length_frequency(self):
-#         # Test case 1
-#         words = ["cat", "dog", "elephant", "ant", "bear"]
-#         expected = {3: 3, 8: 1, 4: 1}
-#         self.assertEqual(length_frequency(words), expected)
+class TestLengthFrequency(unittest.TestCase):
+    def test_length_frequency(self):
+        # Test case 1
+        words = ["cat", "dog", "elephant", "ant", "bear"]
+        expected = {3: 3, 8: 1, 4: 1}
+        self.assertEqual(length_frequency(words), expected)
 
-#         # Test case 2
-#         words = ["hello", "world", "python", "are", "great"]
-#         expected = {5: 3, 3: 1, 6: 1}
-#         self.assertEqual(length_frequency(words), expected)
+        # Test case 2
+        words = ["hello", "world", "python", "are", "great"]
+        expected = {5: 3, 3: 1, 6: 1}
+        self.assertEqual(length_frequency(words), expected)
 
-# if __name__ == '__main__':
-#     unittest.main()
+if __name__ == '__main__':
+    unittest.main()

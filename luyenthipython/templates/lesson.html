@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, mascot %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block body_class %}lesson-page{% endblock %}
+{% block body %}
+<div class="lesson" id="lesson">
+  <header class="lesson-top">
+    <button class="icon-btn" id="quit" aria-label="Thoát">{{ icon("close") }}</button>
+    <div class="progress"><span id="progress-fill"></span><em id="combo" hidden></em></div>
+    <div class="hearts-pill" id="hearts" {% if cfg.mode != "lesson" %}hidden{% endif %}>{{ icon("heart") }}<b>{{ stats.hearts }}</b></div>
+    <button class="icon-btn" id="sound" aria-label="Bật/tắt âm thanh"></button>
+  </header>
+
+  <main class="lesson-main">
+    <div class="lesson-body" id="stage">
+      <div class="loading">{{ mascot(100, cls="bob") }}<p>Đang chuẩn bị bài học…</p></div>
+    </div>
+  </main>
+
+  <footer class="lesson-foot" id="foot">
+    <div class="foot-inner">
+      <div class="feedback" id="feedback" hidden>
+        <span class="fb-badge" id="fb-badge"></span>
+        <div class="fb-text">
+          <h3 id="fb-title"></h3>
+          <div class="fb-answer" id="fb-answer"></div>
+          <div class="fb-explain" id="fb-explain"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="skip" type="button">Skip</button>
+      <button class="btn btn-green" id="check" type="button" disabled>Kiểm tra</button>
+    </div>
+  </footer>
+
+  <section class="complete" id="complete" hidden>
+    <div class="complete-inner">
+      {{ mascot(170, "cheer", "bounce-in") }}
+      <h1 id="done-title">Hoàn thành bài học!</h1>
+      <p class="muted" id="done-sub"></p>
+      <div class="streak-banner" id="done-streak" hidden>{{ icon("fire") }}<span></span></div>
+      <div class="result-cards">
+        <div class="rc rc-xp"><div class="rc-head">Tổng XP</div><div class="rc-val">{{ icon("bolt") }}<span id="done-xp">0</span></div></div>
+        <div class="rc rc-acc"><div class="rc-head" id="done-acc-label">Chính xác</div><div class="rc-val">{{ icon("check") }}<span id="done-acc">0%</span></div></div>
+        <div class="rc rc-time"><div class="rc-head">Thời gian</div><div class="rc-val">{{ icon("timer") }}<span id="done-time">0:00</span></div></div>
+      </div>
+    </div>
+    <div class="complete-foot"><a class="btn btn-green" href="{{ cfg.backUrl }}" id="done-continue">Tiếp tục</a></div>
+  </section>
+</div>
+
+<template id="tpl-quit">
+  <div class="modal-center">
+    {{ mascot(110, "sad") }}
+    <h2>Khoan đã, đừng bỏ cuộc!</h2>
+    <p class="muted">Nếu thoát bây giờ, tiến độ của bài học này sẽ bị mất.</p>
+    <button class="btn btn-blue btn-block" data-close>Tiếp tục học</button>
+    <a class="btn btn-text btn-block" href="{{ cfg.backUrl }}">Thoát bài học</a>
+  </div>
+</template>
+<template id="tpl-hearts">
+  <div class="modal-center">
+    <div class="big-heart">{{ icon("heart") }}<span>0</span></div>
+    <h2>Bạn đã hết tim!</h2>
+    <p class="muted">Tim tự hồi 1 tim mỗi 20 phút. Hoặc vào <b>Luyện tập</b> ôn lại các câu sai, mỗi lượt được thêm 1 tim.</p>
+    <a class="btn btn-blue btn-block" href="{{ url_for('practice') }}">Luyện tập +1 tim</a>
+    <a class="btn btn-text btn-block" href="{{ url_for('learn') }}">Để sau</a>
+  </div>
+</template>
+<template id="tpl-error">
+  <div class="modal-center">
+    {{ mascot(110, "sad") }}
+    <h2 data-msg>Có lỗi xảy ra</h2>
+    <a class="btn btn-blue btn-block" href="{{ cfg.backUrl }}">Quay lại</a>
+  </div>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script>window.CFG = {{ cfg|tojson }}; window.ICONS = {{ ICONS|tojson }};</script>
+<script src="{{ url_for('static', filename='js/lesson.js') }}"></script>
+{% endblock %}

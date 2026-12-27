@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, mascot %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block body_class %}lesson-page exam-page{% endblock %}
+{% block body %}
+<div class="exam" id="exam">
+  <header class="exam-top">
+    <button class="icon-btn" id="quit" aria-label="Thoát">{{ icon("close") }}</button>
+    <div class="exam-title">{{ cfg.title }}</div>
+    <div class="timer" id="timer">{{ icon("timer") }}<span>--:--</span></div>
+  </header>
+
+  <div class="exam-layout" id="exam-layout">
+    <main class="exam-main">
+      <div class="exam-q" id="exam-q">
+        <div class="loading">{{ mascot(100, cls="bob") }}<p>Đang phát đề…</p></div>
+      </div>
+    </main>
+    <aside class="exam-side">
+      <div class="card">
+        <div class="card-head"><h3>Bảng câu hỏi</h3><span class="muted" id="answered-count"></span></div>
+        <div class="palette" id="palette"></div>
+        <div class="legend"><span><i class="dot dot-done"></i>Đã làm</span><span><i class="dot dot-flag"></i>Đánh dấu</span><span><i class="dot"></i>Chưa làm</span></div>
+        <button class="btn btn-green btn-block" id="submit" type="button">Nộp bài</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="exam-foot" id="exam-foot">
+    <div class="foot-inner">
+      <button class="btn btn-ghost" id="prev" type="button">{{ icon("arrow_left") }}<span>Câu trước</span></button>
+      <button class="btn btn-ghost btn-flag" id="flag" type="button">{{ icon("flag") }}<span>Đánh dấu</span></button>
+      <button class="btn btn-blue" id="next" type="button"><span>Câu sau</span>{{ icon("arrow_right") }}</button>
+    </div>
+  </footer>
+
+  <section class="exam-result" id="result" hidden></section>
+</div>
+
+<template id="tpl-quit">
+  <div class="modal-center">
+    {{ mascot(110, "sad") }}
+    <h2>Rời phòng thi?</h2>
+    <p class="muted">Bài làm chưa nộp sẽ không được lưu.</p>
+    <button class="btn btn-blue btn-block" data-close>Tiếp tục làm bài</button>
+    <a class="btn btn-text btn-block" href="{{ cfg.backUrl }}">Rời phòng thi</a>
+  </div>
+</template>
+<template id="tpl-submit">
+  <div class="modal-center">
+    {{ mascot(110) }}
+    <h2>Nộp bài?</h2>
+    <p class="muted" data-msg></p>
+    <button class="btn btn-green btn-block" data-confirm>Nộp bài</button>
+    <button class="btn btn-text btn-block" data-close>Kiểm tra lại</button>
+  </div>
+</template>
+<template id="tpl-mascot-cheer">{{ mascot(150, "cheer", "bounce-in") }}</template>
+<template id="tpl-mascot-sad">{{ mascot(150, "sad", "bounce-in") }}</template>
+{% endblock %}
+
+{% block scripts %}
+<script>window.CFG = {{ cfg|tojson }}; window.ICONS = {{ ICONS|tojson }};</script>
+<script src="{{ url_for('static', filename='js/exam.js') }}"></script>
+{% endblock %}

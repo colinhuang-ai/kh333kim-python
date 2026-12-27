@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, avatar %}
+{% block title %}Bảng xếp hạng{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="lb-hero">
+    <div class="lb-trophy">{{ icon("trophy") }}</div>
+    <h1>Bảng xếp hạng</h1>
+    <p class="muted">{{ "XP kiếm được từ thứ Hai tuần này" if scope == "week" else "Tổng XP từ trước tới nay" }}</p>
+    <div class="tabs">
+      <a class="tab {{ 'active' if scope == 'week' }}" href="{{ url_for('leaderboard') }}">Tuần này</a>
+      <a class="tab {{ 'active' if scope == 'all' }}" href="{{ url_for('leaderboard', scope='all') }}">Mọi thời đại</a>
+    </div>
+  </div>
+  <ol class="lb-list">
+    {% for r in rows %}
+    <li class="lb-row {{ 'me' if r.id == g.user.id }}">
+      <span class="lb-rank rank-{{ loop.index if loop.index <= 3 else 'n' }}">{{ loop.index }}</span>
+      {{ avatar(r, 44) }}
+      <span class="lb-name">{{ r.display_name }}<small class="muted">@{{ r.username }}</small></span>
+      <span class="lb-xp">{{ r.score }} XP</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if rows|length < 2 %}
+  <p class="muted center">Rủ bạn bè đăng ký trên cùng máy chủ để cùng thi đua nhé!</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mascot %}
+{% block title %}Lỗi {{ code }}{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-hero">
+    {{ mascot(150, "sad") }}
+    <div class="logo-text">{{ code }}</div>
+    <p class="muted">{{ message }}</p>
+    <a class="btn btn-blue" href="{{ url_for('index') }}">Về trang chủ</a>
+  </div>
+</div>
+{% endblock %}

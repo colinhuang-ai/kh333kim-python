@@ -1,0 +1,7 @@
+# Thông tin đăng nhập & dữ liệu khách hàng - KHÔNG commit
+.env
+credentials.json
+token.json
+crm.db
+logs/
+__pycache__/

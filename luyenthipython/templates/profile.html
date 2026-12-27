@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, avatar %}
+{% block title %}Hồ sơ{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="profile-head">
+    {{ avatar(g.user, 96) }}
+    <div>
+      <h1>{{ g.user.display_name }}</h1>
+      <div class="muted">@{{ g.user.username }} · Tham gia {{ g.user.created_at }}</div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Thống kê</h2>
+  <div class="stat-grid">
+    <div class="stat-tile"><span class="st-ic" style="color: #ff9600">{{ icon("fire") }}</span><div><b>{{ stats.streak }}</b><small>Ngày streak (kỷ lục {{ g.user.longest_streak }})</small></div></div>
+    <div class="stat-tile"><span class="st-ic" style="color: #1cb0f6">{{ icon("gem") }}</span><div><b>{{ g.user.xp }}</b><small>Tổng XP</small></div></div>
+    <div class="stat-tile"><span class="st-ic" style="color: #58cc02">{{ icon("check") }}</span><div><b>{{ lessons_done }}</b><small>Bài đã học</small></div></div>
+    <div class="stat-tile"><span class="st-ic" style="color: #ce82ff">{{ icon("exam") }}</span><div><b>{{ exams_taken }}</b><small>Lượt thi thử</small></div></div>
+  </div>
+
+  <h2 class="section-title">XP 7 ngày qua</h2>
+  <div class="card chart">
+    {% for d in week %}
+    <div class="bar-col {{ 'reached' if d.xp >= g.user.daily_goal }}">
+      <span class="bar-val">{{ d.xp }}</span>
+      <div class="bar-track"><div class="bar-fill" style="height: {{ (d.xp * 100 / week_max)|int }}%"></div></div>
+      <span class="bar-day">{{ ["T2", "T3", "T4", "T5", "T6", "T7", "CN"][d.day.weekday()] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="muted chart-note">Cột màu xanh lá là ngày đạt mục tiêu {{ g.user.daily_goal }} XP.</p>
+
+  <h2 class="section-title">Thành tích</h2>
+  <div class="badges">
+    {% for b in badges %}
+    <div class="badge {{ 'done' if b.done }}" style="--c: {{ b.color }}">
+      <span class="badge-ic">{{ icon(b.icon) }}</span>
+      <div class="badge-main">
+        <div class="badge-title">{{ b.title }}</div>
+        <div class="muted">{{ b.desc }}</div>
+        <div class="bar"><span style="width: {{ (b.value * 100 / b.target)|int }}%"></span></div>
+      </div>
+      <span class="badge-count">{{ b.value }}/{{ b.target }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="section-title" id="goal">Cài đặt</h2>
+  <form class="card settings" method="post">
+    <label class="field-label" for="display_name">Tên hiển thị</label>
+    <input class="input" id="display_name" name="display_name" maxlength="30" value="{{ g.user.display_name }}">
+    <div class="field-label">Mục tiêu hằng ngày</div>
+    <div class="goal-options">
+      {% for xp, label in goals.items() %}
+      <label class="goal-opt">
+        <input type="radio" name="daily_goal" value="{{ xp }}" {{ "checked" if g.user.daily_goal == xp }}>
+        <span><b>{{ label }}</b><small>{{ xp }} XP mỗi ngày</small></span>
+      </label>
+      {% endfor %}
+    </div>
+    <button class="btn btn-blue" type="submit">Lưu thay đổi</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% from "_macros.html" import icon, mascot, avatar, stats_row %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PyQuest{% endblock %} · Luyện thi Python</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='54' r='42' fill='%2358cc02'/><circle cx='36' cy='46' r='11' fill='white'/><circle cx='64' cy='46' r='11' fill='white'/><circle cx='38' cy='48' r='5' fill='%23333'/><circle cx='66' cy='48' r='5' fill='%23333'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% block body %}
+<div class="shell">
+  <aside class="sidebar">
+    <a class="logo" href="{{ url_for('learn') }}">{{ mascot(40) }}<span>pyquest</span></a>
+    {% set nav = [
+      ("learn", "home", "Học"),
+      ("exams", "exam", "Thi thử"),
+      ("practice", "dumbbell", "Luyện tập"),
+      ("leaderboard", "leaderboard", "Xếp hạng"),
+      ("profile", "person", "Hồ sơ"),
+    ] %}
+    <nav class="nav">
+      {% for endpoint, ic, label in nav %}
+      <a class="nav-link {{ 'active' if request.endpoint == endpoint }}" href="{{ url_for(endpoint) }}">
+        <span class="nav-ic nav-ic-{{ ic }}">{{ icon(ic) }}</span><span class="nav-label">{{ label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <form class="logout" method="post" action="{{ url_for('logout') }}">
+      <button class="nav-link" type="submit"><span class="nav-ic">{{ icon("logout") }}</span><span class="nav-label">Đăng xuất</span></button>
+    </form>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">{{ stats_row(stats) }}</div>
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <aside class="rightbar">
+    {{ stats_row(stats) }}
+    {% block right %}{% endblock %}
+    <div class="card goal-card">
+      <div class="card-head"><h3>Mục tiêu hằng ngày</h3><a href="{{ url_for('profile') }}#goal">Sửa</a></div>
+      <div class="goal-row">
+        <span class="goal-ic">{{ icon("bolt") }}</span>
+        <div class="goal-main">
+          <div class="goal-text">{{ stats.xp_today }} / {{ stats.daily_goal }} XP hôm nay</div>
+          <div class="bar"><span style="width: {{ [100, (stats.xp_today * 100 / stats.daily_goal)|int]|min }}%"></span></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="icon-btn modal-close" data-close>{{ icon("close") }}</button>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

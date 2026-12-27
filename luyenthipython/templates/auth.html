@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, mascot %}
+{% block title %}{{ "Đăng ký" if mode == "register" else "Đăng nhập" }}{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <a class="auth-switch btn btn-ghost btn-sm" href="{{ url_for('login' if mode == 'register' else 'register') }}">
+    {{ "Đăng nhập" if mode == "register" else "Đăng ký" }}
+  </a>
+  <div class="auth-hero">
+    {{ mascot(140, "cheer", "bob") }}
+    <div class="logo-text">pyquest</div>
+    <p class="muted">Luyện thi Python mỗi ngày, mỗi bài chỉ vài phút.</p>
+  </div>
+  <form class="auth-card" method="post">
+    <h1>{{ "Tạo hồ sơ học tập" if mode == "register" else "Đăng nhập" }}</h1>
+    {% with messages = get_flashed_messages() %}
+      {% for m in messages %}<div class="form-error">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% if mode == "register" %}
+    <input class="input" name="display_name" placeholder="Tên hiển thị (ví dụ: Minh Anh)" maxlength="30" value="{{ request.form.display_name }}">
+    {% endif %}
+    <input class="input" name="username" placeholder="Tên đăng nhập" autocomplete="username" required value="{{ request.form.username }}">
+    <input class="input" name="password" type="password" placeholder="Mật khẩu" required
+           autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}">
+    <button class="btn btn-blue btn-block" type="submit">{{ "Tạo tài khoản" if mode == "register" else "Đăng nhập" }}</button>
+    <p class="auth-foot muted">
+      {% if mode == "register" %}Đã có tài khoản? <a href="{{ url_for('login') }}">Đăng nhập</a>
+      {% else %}Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký miễn phí</a>{% endif %}
+    </p>
+  </form>
+</div>
+{% endblock %}
